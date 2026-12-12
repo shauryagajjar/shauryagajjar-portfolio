@@ -22,7 +22,6 @@ import {
 } from './data/portfolio';
 import { createGlitchSequencer } from './components/GlitchText';
 import CustomPointer from './components/CustomPointer';
-import MobileScrollFocus from './components/MobileScrollFocus';
 import SelectionOverlay from './components/SelectionOverlay';
 import PlasticFlower from './components/PlasticFlower';
 import ExpandButton from './components/ExpandButton';
@@ -43,7 +42,7 @@ function ProjectIcon({
 
   if (id === 'trovio') return <Bookmark aria-hidden="true" className="portfolio-icon" style={style} />;
   if (id === 'aura') return <Cpu aria-hidden="true" className="portfolio-icon" style={style} />;
-  if (id === 'budget-buddy') return <Wallet aria-hidden="true" className="portfolio-icon" style={style} />;
+  if (id === 'financial-buddy') return <Wallet aria-hidden="true" className="portfolio-icon" style={style} />;
   return <Terminal aria-hidden="true" className="portfolio-icon" style={style} />;
 }
 
@@ -169,7 +168,6 @@ export default function App() {
   return (
     <>
       <CustomPointer />
-      <MobileScrollFocus />
 
       <main className="portfolio-page">
         <div className="portfolio-column">

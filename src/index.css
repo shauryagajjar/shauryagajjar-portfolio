@@ -214,8 +214,7 @@ body {
 }
 
 .portfolio-row:hover .portfolio-icon,
-.portfolio-row[aria-expanded="true"] .portfolio-icon,
-.portfolio-row[data-mobile-active="true"] .portfolio-icon {
+.portfolio-row[aria-expanded="true"] .portfolio-icon {
   color: var(--home-fg);
 }
 
@@ -314,8 +313,7 @@ body {
 
 a:hover .glitch-word > span,
 button:hover .glitch-word > span,
-.glitch-trigger:hover .glitch-word > span,
-[data-mobile-active="true"] .glitch-word > span {
+.glitch-trigger:hover .glitch-word > span {
   animation:
     glitch-letter 0.23s steps(1, end) var(--d, 0ms) backwards,
     glitch-flash 0.19s steps(1, end) calc(var(--r, 0) * 12ms);
@@ -323,8 +321,7 @@ button:hover .glitch-word > span,
 
 a:hover .glitch-word > span::before,
 button:hover .glitch-word > span::before,
-.glitch-trigger:hover .glitch-word > span::before,
-[data-mobile-active="true"] .glitch-word > span::before {
+.glitch-trigger:hover .glitch-word > span::before {
   animation: glitch-block 0.19s steps(1, end) calc(var(--r, 0) * 12ms) backwards;
 }
 
@@ -453,22 +450,19 @@ button:hover .glitch-word > span::before,
 }
 
 .expand-cta:hover .expand-cta-o,
-.expand-cta:focus-visible .expand-cta-o,
-.expand-cta[data-mobile-active="true"] .expand-cta-o {
+.expand-cta:focus-visible .expand-cta-o {
   max-width: 1em;
   transition: max-width 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--k, 0) * 40ms);
 }
 
 .expand-cta:hover .expand-cta-slot,
-.expand-cta:focus-visible .expand-cta-slot,
-.expand-cta[data-mobile-active="true"] .expand-cta-slot {
+.expand-cta:focus-visible .expand-cta-slot {
   width: calc(var(--w, 1.35em) + 0.28em);
   transition: width 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--k, 0) * 40ms);
 }
 
 .expand-cta:hover .expand-cta-slot-inner,
-.expand-cta:focus-visible .expand-cta-slot-inner,
-.expand-cta[data-mobile-active="true"] .expand-cta-slot-inner {
+.expand-cta:focus-visible .expand-cta-slot-inner {
   transition: scale 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--k, 0) * 40ms + 80ms);
   scale: 1;
 }
@@ -477,12 +471,11 @@ button:hover .glitch-word > span::before,
    CUSTOM MAGNETIC POINTER (iPadOS / JAVII.ES CURSOR)
    ============================================================ */
 
-.magnetic-pointer,
-.mobile-focus-pill {
+.magnetic-pointer {
   z-index: 2147483647;
   opacity: 0;
   pointer-events: none;
-  will-change: transform, width, height, opacity;
+  will-change: transform;
   background: #ffffff;
   border-radius: 9px;
   width: 18px;
@@ -490,10 +483,6 @@ button:hover .glitch-word > span::before,
   position: fixed;
   top: 0;
   left: 0;
-}
-
-.mobile-focus-pill {
-  z-index: 40;
 }
 
 :root.pointer-on,

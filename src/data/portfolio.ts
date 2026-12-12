@@ -1,5 +1,5 @@
 export interface ProjectItem {
-  id: 'trovio' | 'aura' | 'budget-buddy' | 'lumen';
+  id: 'trovio' | 'aura' | 'financial-buddy' | 'lumen';
   shotIndex: number;
   name: string;
   fullName?: string;
@@ -81,9 +81,9 @@ export const PROJECTS: ProjectItem[] = [
     windowTitle: 'AURA — Robofest Gujarat',
   },
   {
-    id: 'budget-buddy',
+    id: 'financial-buddy',
     shotIndex: 2,
-    name: 'Budget Buddy',
+    name: 'Financial Buddy',
     shortWhat: 'student financial literacy platform',
     description:
       'A student-focused financial literacy platform exploring how technology can make budgeting, money management and financial concepts easier to understand.',
@@ -94,9 +94,9 @@ export const PROJECTS: ProjectItem[] = [
       'Accessible financial learning.',
     ],
     technologies: ['Web Platform', 'Financial Education'],
-    url: 'https://budgetxbuddy.vercel.app/',
-    displayUrl: 'budgetxbuddy.vercel.app',
-    windowTitle: 'budgetxbuddy.vercel.app',
+    url: 'https://financialbuddy.pages.dev/',
+    displayUrl: 'financialbuddy.pages.dev',
+    windowTitle: 'financialbuddy.pages.dev',
   },
   {
     id: 'lumen',
@@ -229,9 +229,9 @@ export const CONTACT_LINKS: ContactLinkItem[] = [
     href: 'https://gettrovio.vercel.app/',
   },
   {
-    id: 'budget-buddy-site',
-    label: 'budgetxbuddy',
-    href: 'https://budgetxbuddy.vercel.app/',
+    id: 'financial-buddy-site',
+    label: 'financialbuddy',
+    href: 'https://financialbuddy.pages.dev/',
   },
   {
     id: 'lumen-site',
