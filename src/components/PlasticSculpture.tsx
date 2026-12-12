@@ -175,7 +175,7 @@ interface CurvePoint {
   m: [number, number];
 }
 
-function sampleCubicPath(pathStr: string, center: [number, number]): CurvePoint[] {
+function sampleCubicPath(pathStr: string, center: [number, number], stepsPerSeg: number): CurvePoint[] {
   const nums = pathStr.match(/-?\d*\.?\d+/g)!.map(Number);
   const segs: number[][] = [];
   for (let i = 2, x = nums[0], y = nums[1]; i + 5 < nums.length; i += 6) {
@@ -185,9 +185,10 @@ function sampleCubicPath(pathStr: string, center: [number, number]): CurvePoint[
   }
 
   const pts: CurvePoint[] = [];
+  const countPerSeg = stepsPerSeg + 1;
   for (const [x0, y0, x1, y1, x2, y2, x3, y3] of segs) {
-    for (let k = 0; k <= 28; k++) {
-      const u = k / 28;
+    for (let k = 0; k <= stepsPerSeg; k++) {
+      const u = k / stepsPerSeg;
       const d = 1 - u;
       const px = d * d * d * x0 + 3 * d * d * u * x1 + 3 * d * u * u * x2 + u * u * u * x3;
       const py = d * d * d * y0 + 3 * d * d * u * y1 + 3 * d * u * u * y2 + u * u * u * y3;
@@ -217,8 +218,8 @@ function sampleCubicPath(pathStr: string, center: [number, number]): CurvePoint[
   }
 
   for (let i = 0; i < segs.length; i++) {
-    const a = pts[29 * i + 28];
-    const b = pts[((i + 1) % segs.length) * 29];
+    const a = pts[countPerSeg * i + stepsPerSeg];
+    const b = pts[((i + 1) % segs.length) * countPerSeg];
     const dot = a.n[0] * b.n[0] + a.n[1] * b.n[1];
     if (dot > 0.985) {
       const len = Math.hypot(a.n[0] + b.n[0], a.n[1] + b.n[1]) || 1;
@@ -233,7 +234,7 @@ function sampleCubicPath(pathStr: string, center: [number, number]): CurvePoint[
   return pts;
 }
 
-function sampleRosetteCurve(steps = 320): CurvePoint[] {
+function sampleRosetteCurve(steps = 180): CurvePoint[] {
   const pts: CurvePoint[] = [];
   for (let i = 0; i <= steps; i++) {
     const th = (i / steps) * Math.PI * 2;
@@ -246,7 +247,6 @@ function sampleRosetteCurve(steps = 320): CurvePoint[] {
     const tx = dr * cos - r * sin;
     const ty = dr * sin + r * cos;
     const len = Math.hypot(tx, ty) || 1;
-    // Counter-clockwise contour -> outward normal is (ty, -tx) / len
     const n: [number, number] = [ty / len, -tx / len];
     pts.push({
       p: [px, py],
@@ -261,19 +261,20 @@ function sampleRosetteCurve(steps = 320): CurvePoint[] {
 function buildExtrudedMesh(shape: SculptureShape, depth: number, bevel: [number, number]) {
   const pts =
     shape === 'flower'
-      ? sampleCubicPath(FLOWER_PATH, [99.84, 100.04])
+      ? sampleCubicPath(FLOWER_PATH, [99.84, 100.04], 18)
       : shape === 'sparkle'
-        ? sampleCubicPath(SPARKLE_PATH, [100, 100])
-        : sampleRosetteCurve(320);
+        ? sampleCubicPath(SPARKLE_PATH, [100, 100], 18)
+        : sampleRosetteCurve(180);
 
   const half = depth / 2;
+  const bevelSteps = 8;
   const rings: [number, number, number][] = [];
-  for (let i = 0; i <= 12; i++) {
-    const th = (i / 12) * (Math.PI / 2);
+  for (let i = 0; i <= bevelSteps; i++) {
+    const th = (i / bevelSteps) * (Math.PI / 2);
     rings.push([-bevel[0] * (1 - Math.sin(th)), half - bevel[0] * (1 - Math.cos(th)), th]);
   }
-  for (let i = 0; i <= 12; i++) {
-    const th = Math.PI / 2 + (i / 12) * (Math.PI / 2);
+  for (let i = 0; i <= bevelSteps; i++) {
+    const th = Math.PI / 2 + (i / bevelSteps) * (Math.PI / 2);
     rings.push([-bevel[1] * (1 - Math.sin(th)), -half + bevel[1] * (1 + Math.cos(th)), th]);
   }
 
@@ -315,6 +316,7 @@ function createRenderer(canvas: HTMLCanvasElement, spec: SculptureSpec) {
     alpha: true,
     antialias: true,
     premultipliedAlpha: true,
+    powerPreference: 'high-performance',
   });
   if (!gl) return null;
 
@@ -437,12 +439,14 @@ function createRenderer(canvas: HTMLCanvasElement, spec: SculptureSpec) {
 
   let dpr = 1;
   const paperRgb: [number, number, number] = [11 / 255, 22 / 255, 44 / 255];
+  const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 
   const drawMesh = () => gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
 
   return {
     resize() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      const maxDpr = isTouchDevice ? 1.5 : 2;
+      dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -585,8 +589,9 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
     let extraVel = 0;
     let vel = baseSpeed;
     let glitch = 0;
+    let touchGlitchUntil = 0;
     let lastTime = 0;
-    let drag: { id: number; at: number; was: number } | null = null;
+    let drag: { id: number; at: number; was: number; moved: boolean } | null = null;
     let visible = true;
     let lost = false;
     let rafId = 0;
@@ -602,7 +607,7 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
         !drag &&
         glitch === 0 &&
         Math.abs(baseSpeed + extraVel) < 0.15 &&
-        now - lastTime < 13
+        now - lastTime < 15
       ) {
         if (!reducedMotion && visible && !lost) rafId = requestAnimationFrame(renderFrame);
         return;
@@ -610,7 +615,7 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
 
       needsDraw = false;
       const rawDt = lastTime ? (now - lastTime) / 1000 : 0;
-      const dt = Math.min(0.1, rawDt);
+      const dt = Math.min(0.05, rawDt);
       lastTime = now;
 
       if (drag) {
@@ -619,13 +624,20 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
         }
         drag.was = angle;
       } else {
-        extraVel *= Math.exp(-rawDt / 0.8);
+        extraVel *= Math.exp(-rawDt / 0.85);
         vel = baseSpeed + extraVel;
         angle += vel * dt;
       }
 
-      const targetGlitch = reducedMotion ? 0 : clamp((Math.abs(vel) - 1.5) / 8, 0, 1);
-      glitch += (targetGlitch - glitch) * damp(dt, targetGlitch > glitch ? 0.05 : 0.25);
+      // Glitch ONLY while directly touched/dragged (or brief tap pulse), never on idle or scroll
+      const isTouchGlitching = !reducedMotion && (drag !== null || now < touchGlitchUntil);
+      const targetGlitch = isTouchGlitching
+        ? drag
+          ? clamp(0.45 + Math.abs(vel) / 14, 0.45, 0.95)
+          : 0.72
+        : 0;
+
+      glitch += (targetGlitch - glitch) * damp(dt, targetGlitch > glitch ? 0.045 : 0.18);
       if (targetGlitch === 0 && glitch < 0.01) glitch = 0;
 
       renderer.draw(angle, glitch, Math.floor(now / 80));
@@ -645,53 +657,27 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
       if (!rafId && visible && !lost) rafId = requestAnimationFrame(renderFrame);
     };
 
-    const impulse = (delta: number, gain = 0.012) => {
+    const impulse = (delta: number) => {
       if (!reducedMotion && visible) {
-        extraVel = clamp(extraVel - gain * delta * spec.scrollDirection, -24, 24);
+        extraVel = clamp(extraVel - 0.008 * delta * spec.scrollDirection, -10, 10);
         schedule();
       }
     };
 
     let lastWheelAt = -Infinity;
-    let lastTouchAt = -Infinity;
-    let lastTouchY: number | null = null;
     let lastScrollY = window.scrollY;
 
     const onWheel = (e: WheelEvent) => {
       lastWheelAt = e.timeStamp;
       const mult = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-      impulse(e.deltaY * mult, 0.012);
-    };
-
-    const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length === 1) {
-        lastTouchY = e.touches[0].clientY;
-      }
-    };
-
-    const onTouchMove = (e: TouchEvent) => {
-      if (drag || e.touches.length !== 1) return;
-      const y = e.touches[0].clientY;
-      if (lastTouchY !== null) {
-        const dy = lastTouchY - y;
-        if (Math.abs(dy) > 0.5) {
-          lastTouchAt = e.timeStamp;
-          // Responsive tactile spin during phone touch scrolling
-          impulse(dy * 1.45, 0.016);
-        }
-      }
-      lastTouchY = y;
-    };
-
-    const onTouchEnd = () => {
-      lastTouchY = null;
+      impulse(e.deltaY * mult);
     };
 
     const onScroll = (e: Event) => {
       const dy = window.scrollY - lastScrollY;
       lastScrollY = window.scrollY;
-      if (e.timeStamp - lastWheelAt > 180 && e.timeStamp - lastTouchAt > 120) {
-        impulse(dy, 0.015);
+      if (e.timeStamp - lastWheelAt > 180) {
+        impulse(dy);
       }
     };
 
@@ -710,7 +696,8 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
         } catch {
           // ignore capture failure
         }
-        drag = { id: e.pointerId, at: pointerAngle(e).a, was: angle };
+        drag = { id: e.pointerId, at: pointerAngle(e).a, was: angle, moved: false };
+        touchGlitchUntil = performance.now() + 340;
         extraVel = 0;
         schedule();
       }
@@ -722,7 +709,8 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
       let delta = a - drag.at;
       delta -= 2 * Math.round(delta / (2 * Math.PI)) * Math.PI;
       drag.at = a;
-      if (!near) {
+      if (!near && Math.abs(delta) > 0.002) {
+        drag.moved = true;
         angle -= delta;
         schedule();
       }
@@ -730,16 +718,30 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
 
     const onPointerUp = (e: PointerEvent) => {
       if (drag?.id === e.pointerId) {
+        const wasTap = !drag.moved;
         drag = null;
-        extraVel = reducedMotion ? 0 : clamp(vel - baseSpeed, -24, 24);
+        if (wasTap && !reducedMotion) {
+          // Quick tap gives a playful spin kick + short glitch shimmer
+          extraVel = clamp(extraVel - 3.6 * spec.scrollDirection, -12, 12);
+          touchGlitchUntil = performance.now() + 380;
+        } else {
+          extraVel = reducedMotion ? 0 : clamp(vel - baseSpeed, -18, 18);
+          touchGlitchUntil = performance.now() + 220;
+        }
         schedule();
       }
     };
 
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) schedule();
-    });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          lastTime = 0;
+          schedule();
+        }
+      },
+      { rootMargin: '80px' }
+    );
 
     const ro = new ResizeObserver(() => {
       renderer.resize();
@@ -763,10 +765,6 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
     handle.addEventListener('pointerup', onPointerUp);
     handle.addEventListener('pointercancel', onPointerUp);
     window.addEventListener('wheel', onWheel, { passive: true });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     io.observe(canvas);
     ro.observe(canvas);
@@ -779,10 +777,6 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
       handle.removeEventListener('pointerup', onPointerUp);
       handle.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('scroll', onScroll);
       io.disconnect();
       ro.disconnect();
@@ -806,13 +800,13 @@ export default function PlasticSculpture({ spec }: { spec: SculptureSpec }) {
             width: '100%',
             height: '100%',
             opacity: 0,
-            transition: 'opacity 0.8s ease',
+            transition: 'opacity 0.65s ease',
           }}
         />
         <span
           ref={handleRef}
           hidden
-          title="Grab to spin"
+          title="Touch or drag to spin"
           style={{
             position: 'absolute',
             left: spec.handleOffset.left,

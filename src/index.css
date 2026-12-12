@@ -53,17 +53,14 @@ body {
   isolation: isolate;
   width: 100%;
   max-width: 618px;
-  padding: 104px 24px calc(var(--home-fr) + 48px);
+  padding: 112px 24px calc(var(--home-fr) + 48px);
   margin: 0 auto;
   position: relative;
   z-index: 1;
-  text-shadow: 0 1px 10px rgba(11, 22, 44, 0.85);
 }
 
 @media (min-width: 1024px) {
   .portfolio-column {
-    text-shadow: 0 0 2px var(--home-bg);
-    filter: drop-shadow(0 0 5px var(--home-bg));
     padding-top: 120px;
     padding-bottom: 120px;
   }
@@ -591,7 +588,7 @@ button:hover .glitch-word > span::before,
 
 .portfolio-flower-clip {
   pointer-events: none;
-  position: fixed;
+  position: absolute;
   inset: 0;
   overflow: hidden;
   z-index: 0;
