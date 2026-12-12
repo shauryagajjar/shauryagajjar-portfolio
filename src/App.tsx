@@ -22,10 +22,10 @@ import {
 } from './data/portfolio';
 import { createGlitchSequencer } from './components/GlitchText';
 import CustomPointer from './components/CustomPointer';
+import MobileScrollFocus from './components/MobileScrollFocus';
 import SelectionOverlay from './components/SelectionOverlay';
 import PlasticFlower from './components/PlasticFlower';
 import ExpandButton from './components/ExpandButton';
-import ProjectPreview from './components/ProjectPreview';
 
 function ProjectIcon({
   id,
@@ -169,6 +169,7 @@ export default function App() {
   return (
     <>
       <CustomPointer />
+      <MobileScrollFocus />
 
       <main className="portfolio-page">
         <div className="portfolio-column">
@@ -287,9 +288,6 @@ export default function App() {
                             </React.Fragment>
                           ))}
                         </div>
-
-                        {/* Authentic product-specific inline visual preview */}
-                        <ProjectPreview project={project} />
 
                         {project.id === 'aura' && (
                           <div className="mt-3 text-[13px] text-[#8c8c8c]">
