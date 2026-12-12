@@ -1,0 +1,726 @@
+@import "tailwindcss";
+
+:root {
+  --home-bg: #0b162c;
+  --home-fg: #fafafa;
+  --home-muted: #98a8c7;
+  --home-icon: #6f84ab;
+  --home-line: #ffffff22;
+  --home-underline: #ffffff52;
+  --home-flower: #1590ff;
+  --sel-blue: #2997ff;
+  --sel-band: #2997ff52;
+  --home-fr: clamp(220px, calc(38vw - 80px), 540px);
+  --home-flower-r: calc(var(--home-fr) * 0.92);
+  color-scheme: dark;
+}
+
+html {
+  background: var(--home-bg);
+  color: var(--home-fg);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--home-bg);
+  color: var(--home-fg);
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   JAVII.ES PAGE LAYOUT & TYPOGRAPHY SYSTEM
+   ============================================================ */
+
+.portfolio-page {
+  background: var(--home-bg);
+  min-height: 100svh;
+  color: var(--home-fg);
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  line-height: 1.55;
+  position: relative;
+}
+
+.portfolio-column {
+  isolation: isolate;
+  width: 100%;
+  max-width: 618px;
+  padding: 96px 24px calc(var(--home-fr) + 40px);
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  .portfolio-column {
+    text-shadow: 0 0 2px var(--home-bg);
+    filter: drop-shadow(0 0 5px var(--home-bg));
+    padding-top: 120px;
+    padding-bottom: 120px;
+  }
+}
+
+.portfolio-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.portfolio-name {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--home-fg);
+  margin: 0;
+}
+
+.portfolio-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  font-size: 14px;
+  color: var(--home-muted);
+}
+
+.portfolio-nav a {
+  color: var(--home-muted);
+  text-decoration: none;
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.portfolio-nav a:hover,
+.portfolio-nav a:focus-visible {
+  color: var(--home-fg);
+}
+
+.portfolio-bio {
+  color: var(--home-muted);
+  text-wrap: pretty;
+  margin-top: 14px;
+  margin-bottom: 0;
+}
+
+.portfolio-lead {
+  color: var(--home-fg);
+  font-weight: 500;
+}
+
+.portfolio-org {
+  color: var(--home-fg);
+  white-space: nowrap;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.portfolio-logo {
+  vertical-align: middle;
+  animation: portfolio-pop 0.23s steps(1, end) var(--d, 0ms) backwards;
+  margin-right: 0.3em;
+  display: inline-block;
+  position: relative;
+  top: -0.06em;
+}
+
+.portfolio-logo svg {
+  display: block;
+  overflow: visible;
+}
+
+.portfolio-section {
+  margin-top: 31px;
+  scroll-margin-top: 40px;
+}
+
+.portfolio-label {
+  color: var(--home-muted);
+  margin-top: 0;
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.portfolio-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.portfolio-row {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 3px 0;
+  display: flex;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .portfolio-row {
+    flex-wrap: nowrap;
+    gap: 0 8px;
+    padding: 2.5px 0;
+  }
+}
+
+.portfolio-row-static {
+  cursor: default;
+}
+
+.portfolio-title {
+  flex: none;
+  color: var(--home-fg);
+}
+
+.portfolio-what {
+  min-width: 0;
+  color: var(--home-muted);
+}
+
+.portfolio-when {
+  color: var(--home-muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  margin-left: auto;
+  padding-left: 16px;
+}
+
+.portfolio-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--home-icon);
+  animation: portfolio-pop 0.23s steps(1, end) var(--d, 0ms) backwards;
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  transition: color 0.18s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.portfolio-row:hover .portfolio-icon,
+.portfolio-row[aria-expanded="true"] .portfolio-icon {
+  color: var(--home-fg);
+}
+
+.portfolio-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  display: flex;
+}
+
+.portfolio-links a,
+.portfolio-links button {
+  display: inline-block;
+  color: var(--home-fg);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.portfolio-inline-link {
+  color: var(--home-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--home-underline);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease, color 0.2s ease;
+}
+
+.portfolio-inline-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.portfolio-rule {
+  border: 0;
+  border-top: 1px solid var(--home-line);
+  margin: 12px 0;
+}
+
+.portfolio-note {
+  min-height: 1.55em;
+  color: var(--home-muted);
+  margin-top: 36px;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+.portfolio-time {
+  align-items: center;
+  gap: 10px;
+  display: inline-flex;
+}
+
+.portfolio-clock {
+  width: 16px;
+  height: 16px;
+  animation: portfolio-pop 0.23s steps(1, end) var(--d, 0ms) backwards;
+}
+
+.portfolio-column a:focus-visible,
+.portfolio-column button:focus-visible {
+  outline-offset: 2px;
+  border-radius: 4px;
+  outline: 2px solid var(--sel-blue);
+}
+
+/* ============================================================
+   GLITCH TEXT REVEAL + HOVER FLASH + SELECTION WAVE
+   ============================================================ */
+
+.glitch-word {
+  white-space: nowrap;
+}
+
+.glitch-word > span {
+  animation: glitch-letter 0.23s steps(1, end) var(--d, 0ms) backwards;
+  position: relative;
+}
+
+.glitch-word > span::before,
+.glitch-word > span::after {
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  inset: 0.22em -0.03em 0.12em;
+}
+
+.glitch-word > span::after {
+  animation: glitch-block 0.23s steps(1, end) var(--d, 0ms) backwards;
+}
+
+a:hover .glitch-word > span,
+button:hover .glitch-word > span,
+.glitch-trigger:hover .glitch-word > span {
+  animation:
+    glitch-letter 0.23s steps(1, end) var(--d, 0ms) backwards,
+    glitch-flash 0.19s steps(1, end) calc(var(--r, 0) * 12ms);
+}
+
+a:hover .glitch-word > span::before,
+button:hover .glitch-word > span::before,
+.glitch-trigger:hover .glitch-word > span::before {
+  animation: glitch-block 0.19s steps(1, end) calc(var(--r, 0) * 12ms) backwards;
+}
+
+.glitch-text::selection,
+.glitch-word > span::selection {
+  text-shadow: none;
+  background: var(--sel-band);
+}
+
+[data-selection] .glitch-text::selection,
+[data-selection] .glitch-word > span::selection {
+  background: transparent;
+}
+
+.glitch-word > span[data-sel] {
+  animation:
+    glitch-letter 0.23s steps(1, end) var(--d, 0ms) backwards,
+    glitch-flash 0.19s steps(1, end) var(--s, 0s);
+}
+
+.glitch-word > span[data-sel]::before {
+  animation: glitch-block 0.19s steps(1, end) var(--s, 0s) backwards;
+}
+
+@keyframes glitch-letter {
+  0% {
+    color: transparent;
+  }
+  40% {
+    color: oklch(0.72 0.2 var(--h, 200deg));
+  }
+  70%,
+  100% {
+    color: oklch(0.72 0.2 calc(var(--h, 200deg) + 60deg));
+  }
+}
+
+@keyframes glitch-flash {
+  0% {
+    color: transparent;
+  }
+  40% {
+    color: oklch(0.72 0.2 var(--h, 200deg));
+  }
+  70%,
+  100% {
+    color: oklch(0.72 0.2 calc(var(--h, 200deg) + 60deg));
+  }
+}
+
+@keyframes glitch-block {
+  0% {
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+    background: oklch(0.72 0.2 var(--h, 200deg));
+    translate: 0;
+    scale: 1;
+  }
+  15% {
+    background: oklch(0.78 0.17 calc(var(--h, 200deg) + 40deg));
+    translate: 28%;
+    scale: 0.5 1;
+  }
+  29% {
+    background: oklch(0.68 0.22 calc(var(--h, 200deg) - 40deg));
+    translate: -12%;
+    scale: 1 0.3;
+  }
+  42%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   EXPANDING INLINE BUTTON (BORED-BUTTON INTERACTION)
+   ============================================================ */
+
+.expand-cta {
+  color: var(--home-fg);
+  opacity: 0.92;
+  white-space: nowrap;
+  display: inline-block;
+  text-decoration: none;
+  margin-top: 6px;
+  transition: opacity 0.2s ease;
+}
+
+.expand-cta:hover,
+.expand-cta:focus-visible {
+  opacity: 1;
+}
+
+.expand-cta-o {
+  vertical-align: bottom;
+  max-width: 0;
+  transition: max-width 0.18s;
+  display: inline-block;
+  overflow: hidden;
+}
+
+.expand-cta-slot {
+  vertical-align: -0.18em;
+  width: 0;
+  height: 1em;
+  transition: width 0.18s;
+  display: inline-block;
+  position: relative;
+}
+
+.expand-cta-slot-inner {
+  width: var(--t, 1.35em);
+  height: var(--t, 1.35em);
+  translate: -50% -50%;
+  rotate: var(--r, 0deg);
+  pointer-events: none;
+  transition: scale 0.15s;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  scale: 0;
+  display: grid;
+  place-items: center;
+}
+
+.expand-cta:hover .expand-cta-o,
+.expand-cta:focus-visible .expand-cta-o {
+  max-width: 1em;
+  transition: max-width 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--k, 0) * 40ms);
+}
+
+.expand-cta:hover .expand-cta-slot,
+.expand-cta:focus-visible .expand-cta-slot {
+  width: calc(var(--w, 1.35em) + 0.28em);
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--k, 0) * 40ms);
+}
+
+.expand-cta:hover .expand-cta-slot-inner,
+.expand-cta:focus-visible .expand-cta-slot-inner {
+  transition: scale 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--k, 0) * 40ms + 80ms);
+  scale: 1;
+}
+
+/* ============================================================
+   CUSTOM MAGNETIC POINTER (iPadOS / JAVII.ES CURSOR)
+   ============================================================ */
+
+.magnetic-pointer {
+  z-index: 2147483647;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  background: #ffffff;
+  border-radius: 9px;
+  width: 18px;
+  height: 18px;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+:root.pointer-on,
+:root.pointer-on * {
+  cursor: none;
+}
+
+/* ============================================================
+   CUSTOM TEXT SELECTION OVERLAY (BANDS + LOLLIPOP HANDLES)
+   ============================================================ */
+
+.selection-bands,
+.selection-handles {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.selection-bands {
+  z-index: -1;
+}
+
+.selection-handles {
+  z-index: 10;
+}
+
+.selection-band,
+.selection-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.selection-band {
+  background: var(--sel-band);
+  border-radius: 3px;
+  animation: 0.12s ease-out selection-band-in;
+}
+
+.selection-handle {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--sel-blue);
+  border-radius: 1px;
+  animation: 0.18s cubic-bezier(0.2, 0.8, 0.3, 1) backwards selection-bar-in;
+}
+
+.selection-handle::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--sel-blue);
+  border-radius: 50%;
+  animation: 0.34s cubic-bezier(0.34, 1.7, 0.5, 1) 60ms backwards selection-dot-in;
+  position: absolute;
+  left: 50%;
+  box-shadow: 0 1px 3px #00000059;
+}
+
+.selection-start::before {
+  margin-bottom: -2px;
+  bottom: 100%;
+}
+
+.selection-end::before {
+  margin-top: -2px;
+  top: 100%;
+}
+
+@keyframes selection-band-in {
+  0% {
+    opacity: 0;
+  }
+}
+
+@keyframes selection-bar-in {
+  0% {
+    scale: 1 0;
+  }
+}
+
+@keyframes selection-dot-in {
+  0% {
+    scale: 0;
+  }
+}
+
+/* ============================================================
+   3D WEBGL PLASTIC FLOWER + FALLBACK
+   ============================================================ */
+
+.portfolio-flower-clip {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.portfolio-plastic {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+.portfolio-flower-fallback {
+  width: calc(var(--home-fr) * 2);
+  height: calc(var(--home-fr) * 2);
+  color: var(--home-flower);
+  pointer-events: none;
+  animation: 90s linear infinite portfolio-turn;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  translate: 25% 50%;
+}
+
+/* ============================================================
+   INTERACTIVE ANALOG CLOCK ICON
+   ============================================================ */
+
+.clock-icon {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  flex: none;
+  display: inline-block;
+  position: relative;
+}
+
+.clock-icon::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.clock-body {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+}
+
+.clock-face {
+  border-radius: 50%;
+  position: absolute;
+  inset: 12.5%;
+}
+
+.clock-svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+  overflow: visible;
+}
+
+.clock-second {
+  stroke: #ff9500;
+  stroke-width: 1.2px;
+}
+
+/* ============================================================
+   INLINE EXPANDABLE PROJECT & CERTIFICATE DOSSIER
+   ============================================================ */
+
+.dossier-panel {
+  border-top: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-line);
+  margin: 8px 0 14px;
+  padding: 14px 0 16px;
+  animation: dossier-open 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dossier-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes portfolio-pop {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+    translate: 0.12em;
+  }
+  70%,
+  100% {
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+@keyframes portfolio-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION COMPLIANCE
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .glitch-word > span,
+  .glitch-word > span::before,
+  .glitch-word > span::after,
+  .portfolio-logo,
+  .portfolio-icon,
+  .portfolio-clock,
+  .portfolio-flower-fallback,
+  .selection-band,
+  .selection-handle,
+  .selection-handle::before,
+  .dossier-panel {
+    animation: none !important;
+  }
+  .expand-cta,
+  .expand-cta-o,
+  .expand-cta-slot,
+  .expand-cta-slot-inner {
+    transition: none !important;
+  }
+  .clock-second {
+    display: none;
+  }
+}
